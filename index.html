@@ -11,6 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Fonte">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="referrer" content="no-referrer">
 <title>Fonte</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -161,7 +163,6 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
 </nav>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDocs,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {firebaseConfig} from "./config.js";
 {
@@ -253,37 +254,23 @@ const HIST=RAW.split("\n").map((l,i)=>{const [d,dur,exs]=l.split("|");return {id
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const DEF={name:"",bw:91,goal:4,db:[2,4,5,6,7,8,10,12],kb:[8],sound:true};
 const S={settings:{...DEF,...LS.get("fonte-settings",{})},mine:LS.get("fonte-workouts",[]),live:LS.get("fonte-live",null),tab:"home",ex:null,sync:"Sauvegarde sur cet appareil",summary:null};
-let FA=null,FD=null,USER=null;S.auth="wait";
+let FD=null;S.auth="in";
 const clean=o=>JSON.parse(JSON.stringify(o));
-function initFB(){
-  if(!firebaseConfig||!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith("COLLE")){S.auth="noconfig";return}
-  try{const app=initializeApp(firebaseConfig);FA=getAuth(app);FD=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
-    onAuthStateChanged(FA,u=>{USER=u;S.auth=u?"in":"out";if(u){if(S.tab==="login")S.tab="home";loadCloud()}else S.tab="login";render()})}
-  catch(e){S.auth="noconfig";S.sync="Firebase mal configuré"}
-}
+const newKey=()=>{const a=new Uint8Array(24);crypto.getRandomValues(a);return Array.from(a,x=>x.toString(16).padStart(2,"0")).join("")};
+let KEY=LS.get("fonte-key",null);if(!KEY||KEY.length<32){KEY=newKey();LS.set("fonte-key",KEY)}
+const W=id=>doc(FD,"v",KEY,"w",id),SET=()=>doc(FD,"v",KEY,"m","settings");
+function initFB(){try{FD=initializeFirestore(initializeApp(firebaseConfig),{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});loadCloud()}catch(e){S.sync="Sauvegarde sur cet appareil"}}
 async function loadCloud(){
-  try{const uid=USER.uid;
-    const snap=await getDocs(collection(FD,"users",uid,"workouts"));const cloud=new Map();snap.forEach(d=>cloud.set(d.id,d.data()));
+  try{const snap=await getDocs(collection(FD,"v",KEY,"w"));const cloud=new Map();snap.forEach(d=>cloud.set(d.id,d.data()));
     const have=new Set(S.mine.map(w=>w.id));for(const [id,w] of cloud)if(!have.has(id))S.mine.push(w);
-    for(const w of S.mine)if(!cloud.has(w.id))await setDoc(doc(FD,"users",uid,"workouts",w.id),clean(w));
-    const st=await getDoc(doc(FD,"users",uid,"meta","settings"));if(st.exists())S.settings={...DEF,...st.data().v};else await setDoc(doc(FD,"users",uid,"meta","settings"),{v:clean(S.settings)});
+    for(const w of S.mine)if(!cloud.has(w.id))await setDoc(W(w.id),clean(w));
+    const st=await getDoc(SET());if(st.exists())S.settings={...DEF,...st.data().v};else await setDoc(SET(),{v:clean(S.settings)});
     LS.set("fonte-workouts",S.mine);LS.set("fonte-settings",S.settings);S.sync="Synchronisé en ligne";render();
   }catch(e){S.sync="Hors ligne : enregistré sur le téléphone, envoi automatique au retour du réseau";paintSync()}
 }
 function paintSync(){const el=document.getElementById("sync");if(el)el.textContent=S.sync}
-async function saveWorkout(w){S.mine.push(w);LS.set("fonte-workouts",S.mine);if(USER)setDoc(doc(FD,"users",USER.uid,"workouts",w.id),clean(w)).catch(()=>{})}
-let setT=null;function saveSettings(){LS.set("fonte-settings",S.settings);clearTimeout(setT);setT=setTimeout(()=>{if(USER)setDoc(doc(FD,"users",USER.uid,"meta","settings"),{v:clean(S.settings)}).catch(()=>{})},800)}
-function vLogin(){
-  if(S.auth==="noconfig")return `<h1>Fonte</h1><div class="card"><p style="margin:0">L'app n'est pas encore reliée à Firebase : il manque la configuration dans <b>config.js</b>.</p></div>`;
-  if(S.auth==="wait")return `<div style="min-height:60vh;display:grid;place-items:center" class="mute">Chargement…</div>`;
-  return `<div style="min-height:70vh;display:flex;flex-direction:column;justify-content:center">
-  <h1 style="font-size:34px;font-weight:700">Fonte</h1><p class="mute" style="margin:6px 0 18px">Ton carnet d'entraînement</p>
-  <div class="card"><label class="small mute" for="le">E-mail</label><input class="field" id="le" type="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false">
-  <label class="small mute" for="lp" style="display:block;margin-top:12px">Mot de passe</label><input class="field" id="lp" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" minlength="6"><p class="mute small" style="margin:6px 0 0">6 caractères minimum</p>
-  <p class="err" id="lerr" role="alert"></p>
-  <div style="display:grid;gap:8px;margin-top:6px"><button class="btn" data-act="login">Se connecter</button><button class="btn ghost" data-act="signup">Créer mon compte</button></div>
-  <button class="link" data-act="reset" style="margin-top:8px">Mot de passe oublié ?</button></div></div>`}
-const AUTHERR={"auth/invalid-credential":"E-mail ou mot de passe incorrect. Pas encore de compte ? Touche « Créer mon compte ».","auth/user-not-found":"Aucun compte avec cet e-mail : touche « Créer mon compte ».","auth/password-does-not-meet-requirements":"Mot de passe refusé : 6 caractères minimum.","auth/operation-not-allowed":"Création de compte désactivée côté Firebase.","auth/invalid-email":"Adresse e-mail invalide.","auth/email-already-in-use":"Un compte existe déjà avec cet e-mail : connecte-toi.","auth/weak-password":"Mot de passe trop court (6 caractères minimum).","auth/network-request-failed":"Pas de connexion internet.","auth/too-many-requests":"Trop d'essais, réessaie dans quelques minutes.","auth/missing-password":"Entre ton mot de passe."};
+async function saveWorkout(w){S.mine.push(w);LS.set("fonte-workouts",S.mine);if(FD)setDoc(W(w.id),clean(w)).catch(()=>{})}
+let setT=null;function saveSettings(){LS.set("fonte-settings",S.settings);clearTimeout(setT);setT=setTimeout(()=>{if(FD)setDoc(SET(),{v:clean(S.settings)}).catch(()=>{})},800)}
 const saveLive=()=>LS.set("fonte-live",S.live);
 
 /* ---------- Outils ---------- */
@@ -478,7 +465,10 @@ function vSet(){const st=S.settings;
   <div class="sec">Sauvegarde</div><div class="card"><p class="small" id="sync" style="margin:0">${esc(S.sync)}</p>
   <div class="chips"><button class="chip" data-act="copy">Copier mes données</button></div><p class="mute small" id="copymsg"></p>
   <textarea id="imp" placeholder="Coller une sauvegarde pour la restaurer" aria-label="Sauvegarde à restaurer"></textarea><button class="btn ghost" data-act="import" style="margin-top:8px">Restaurer</button></div>
-  <div class="sec">Compte</div><div class="card"><div class="head"><span class="small">${esc(USER?USER.email:"")}</span><button class="chip" data-act="logout">Se déconnecter</button></div></div>
+  <div class="sec">Code de synchronisation</div><div class="card"><p class="small mute" style="margin:0">Ce code relie l'app à tes données en ligne. Garde-le : sur un nouveau téléphone, colle-le ici pour tout retrouver.</p>
+  <div class="head" style="margin-top:10px"><code id="keyv" style="font-size:13px;overflow-wrap:anywhere">••••••••••••</code></div>
+  <div class="chips"><button class="chip" data-act="showkey">Afficher</button><button class="chip" data-act="copykey">Copier</button></div>
+  <input class="field" id="keyin" placeholder="Coller un code existant" aria-label="Code existant" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn ghost" data-act="usekey" style="margin-top:8px">Utiliser ce code</button><p class="mute small" id="keymsg"></p></div>
   <div class="sec">iPhone</div><div class="card"><p class="small" style="margin:0">Safari → ≡ → Partager → « Sur l'écran d'accueil ».</p></div>`}
 
 const STD={floor_press:.45,squeeze:.3,ecarte:.27,row_pench:.45,row_uni:.5,row_kb:.5,pullover:.35,curl:.3,marteau:.32,concentration:.27,waiter:.45,dev_mili:.35,arnold:.32,dev_kb:.35,lat:.2,oiseau:.2,shrug:.55,halo:.28,barre_front:.28,kickback:.2,ext_nuque:.5,tate:.25,ext_un_bras:.2};
@@ -493,13 +483,13 @@ function gauge(v){const C=2*Math.PI*52,arc=C*.75;return `<svg viewBox="0 0 140 1
 /* ---------- Rendu & événements ---------- */
 const view=document.getElementById("view");let clockI=null;
 let lastTab=null;
-function render(){clearInterval(clockI);if(S.auth!=="in"&&S.tab!=="login")S.tab="login";const t=S.tab;
+function render(){clearInterval(clockI);const t=S.tab;
   document.getElementById("tabs").style.display=t==="live"||t==="login"?"none":"";
   document.getElementById("top").style.display=t==="live"||t==="login"?"none":"";
   const av=document.getElementById("av");if(av)av.textContent=(S.settings.name||"F")[0].toUpperCase();
   document.getElementById("ttl").textContent={home:"Aperçu",hist:"Entraînements",prog:"Analytiques",set:"Réglages",summary:"Séance terminée"}[t]||"";
   document.querySelectorAll(".tabs [data-tab]").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===t?"page":"false"));
-  view.innerHTML=t==="login"?vLogin():t==="live"&&S.live?vLive():t==="summary"&&S.summary?vSummary():t==="hist"?vHist():t==="prog"?vProg():t==="set"?vSet():vHome();
+  view.innerHTML=t==="live"&&S.live?vLive():t==="summary"&&S.summary?vSummary():t==="hist"?vHist():t==="prog"?vProg():t==="set"?vSet():vHome();
   view.className="wrap"+(t!==lastTab||t==="hist"?" page":"");lastTab=t;
   if(t==="live"&&S.live){const c=document.getElementById("clock");const tick=()=>{const s=Math.floor((Date.now()-S.live.start)/1000);c.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};tick();clockI=setInterval(tick,1000)}
   if(t==="prog"){drawChart();countUp()}
@@ -510,11 +500,9 @@ document.addEventListener("click",e=>{
   const tb=e.target.closest("[data-tab]");if(tb){S.tab=tb.dataset.tab;S.open=null;render();scrollTo(0,0);return}
   const b=e.target.closest("[data-act]");if(!b||b.closest("#restbox"))return;const a=b.dataset.act,k=+b.dataset.k,j=+b.dataset.j,L=S.live;
   if(a==="start"){if(S.live&&!b.dataset.ok){S.tab="live";render();return}start(b.dataset.p,b.dataset.m);return}
-  if(a==="login"||a==="signup"||a==="reset"){const em=document.getElementById("le").value.trim().toLowerCase(),pw=document.getElementById("lp").value,er=document.getElementById("lerr");er.textContent="";
-    if(a==="reset"){if(!em){er.textContent="Entre ton e-mail d'abord.";return}sendPasswordResetEmail(FA,em).then(()=>er.textContent="E-mail de réinitialisation envoyé.").catch(x=>er.textContent=AUTHERR[x.code]||"Erreur : "+x.code);return}
-    if(!em){er.textContent="Entre ton e-mail.";return}if(a==="signup"&&pw.length<6){er.textContent="Mot de passe trop court : 6 caractères minimum.";return}
-    b.disabled=true;(a==="login"?signInWithEmailAndPassword:createUserWithEmailAndPassword)(FA,em,pw).catch(x=>{er.textContent=(AUTHERR[x.code]||"Erreur")+" ("+x.code.replace("auth/","")+")";b.disabled=false});return}
-  if(a==="logout"){signOut(FA);return}
+  if(a==="showkey"){const el=document.getElementById("keyv");el.textContent=el.textContent.includes("•")?KEY:"••••••••••••";return}
+  if(a==="copykey"){navigator.clipboard.writeText(KEY).then(()=>document.getElementById("keymsg").textContent="Code copié. Garde-le dans Notes.").catch(()=>{document.getElementById("keyv").textContent=KEY});return}
+  if(a==="usekey"){const v=document.getElementById("keyin").value.trim().toLowerCase(),m=document.getElementById("keymsg");if(!/^[0-9a-f]{32,}$/.test(v)){m.textContent="Ce code n'est pas valide.";return}KEY=v;LS.set("fonte-key",KEY);m.textContent="Code enregistré, récupération en cours…";loadCloud();return}
   if(a==="resume"){S.tab="live";render();return}
   if(a==="leave"){S.tab="home";render();scrollTo(0,0);return}
   if(a==="openw"){S.open=b.dataset.id;render();scrollTo(0,0);return}
@@ -548,7 +536,7 @@ document.addEventListener("click",e=>{
   if(a==="sound")st.sound=!st.sound;
   if(["goal","dbw","kbw","sound"].includes(a)){saveSettings();const y=scrollY;render();scrollTo(0,y);return}
   if(a==="copy"){const txt=JSON.stringify({v:1,settings:st,workouts:S.mine});const m=document.getElementById("copymsg");navigator.clipboard.writeText(txt).then(()=>m.textContent=`Copié (${S.mine.length} séances). Colle-le dans Notes pour le garder.`).catch(()=>{document.getElementById("imp").value=txt;m.textContent="Copie bloquée : la sauvegarde est dans le champ ci-dessous, sélectionne-la et copie-la."})}
-  if(a==="import"){const m=document.getElementById("copymsg");try{const d=JSON.parse(document.getElementById("imp").value);const have=new Set(S.mine.map(w=>w.id));let n=0;for(const w of d.workouts||[])if(w&&w.id&&Array.isArray(w.ex)&&!have.has(w.id)){S.mine.push(w);n++;if(USER)setDoc(doc(FD,"users",USER.uid,"workouts",w.id),clean(w)).catch(()=>{})}if(d.settings){S.settings={...DEF,...d.settings};saveSettings()}LS.set("fonte-workouts",S.mine);m.textContent=`${n} séance(s) restaurée(s).`}catch(err){m.textContent="Ce texte n'est pas une sauvegarde valide."}}
+  if(a==="import"){const m=document.getElementById("copymsg");try{const d=JSON.parse(document.getElementById("imp").value);const have=new Set(S.mine.map(w=>w.id));let n=0;for(const w of d.workouts||[])if(w&&w.id&&Array.isArray(w.ex)&&!have.has(w.id)){S.mine.push(w);n++;if(FD)setDoc(W(w.id),clean(w)).catch(()=>{})}if(d.settings){S.settings={...DEF,...d.settings};saveSettings()}LS.set("fonte-workouts",S.mine);m.textContent=`${n} séance(s) restaurée(s).`}catch(err){m.textContent="Ce texte n'est pas une sauvegarde valide."}}
 });
 document.addEventListener("change",e=>{if(e.target.id==="exsel"){S.ex=e.target.value;drawChart()}if(e.target.id==="nm"){S.settings.name=e.target.value.trim().slice(0,30);saveSettings()}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="lp"||e.target.id==="le"))e.target.blur()});
