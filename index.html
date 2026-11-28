@@ -278,12 +278,12 @@ function vLogin(){
   if(S.auth==="wait")return `<div style="min-height:60vh;display:grid;place-items:center" class="mute">Chargement…</div>`;
   return `<div style="min-height:70vh;display:flex;flex-direction:column;justify-content:center">
   <h1 style="font-size:34px;font-weight:700">Fonte</h1><p class="mute" style="margin:6px 0 18px">Ton carnet d'entraînement</p>
-  <div class="card"><label class="small mute" for="le">E-mail</label><input class="field" id="le" type="email" autocomplete="email" inputmode="email">
-  <label class="small mute" for="lp" style="display:block;margin-top:12px">Mot de passe</label><input class="field" id="lp" type="password" autocomplete="current-password">
+  <div class="card"><label class="small mute" for="le">E-mail</label><input class="field" id="le" type="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <label class="small mute" for="lp" style="display:block;margin-top:12px">Mot de passe</label><input class="field" id="lp" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" minlength="6"><p class="mute small" style="margin:6px 0 0">6 caractères minimum</p>
   <p class="err" id="lerr" role="alert"></p>
   <div style="display:grid;gap:8px;margin-top:6px"><button class="btn" data-act="login">Se connecter</button><button class="btn ghost" data-act="signup">Créer mon compte</button></div>
   <button class="link" data-act="reset" style="margin-top:8px">Mot de passe oublié ?</button></div></div>`}
-const AUTHERR={"auth/invalid-credential":"E-mail ou mot de passe incorrect.","auth/invalid-email":"Adresse e-mail invalide.","auth/email-already-in-use":"Un compte existe déjà avec cet e-mail : connecte-toi.","auth/weak-password":"Mot de passe trop court (6 caractères minimum).","auth/network-request-failed":"Pas de connexion internet.","auth/too-many-requests":"Trop d'essais, réessaie dans quelques minutes.","auth/missing-password":"Entre ton mot de passe."};
+const AUTHERR={"auth/invalid-credential":"E-mail ou mot de passe incorrect. Pas encore de compte ? Touche « Créer mon compte ».","auth/user-not-found":"Aucun compte avec cet e-mail : touche « Créer mon compte ».","auth/password-does-not-meet-requirements":"Mot de passe refusé : 6 caractères minimum.","auth/operation-not-allowed":"Création de compte désactivée côté Firebase.","auth/invalid-email":"Adresse e-mail invalide.","auth/email-already-in-use":"Un compte existe déjà avec cet e-mail : connecte-toi.","auth/weak-password":"Mot de passe trop court (6 caractères minimum).","auth/network-request-failed":"Pas de connexion internet.","auth/too-many-requests":"Trop d'essais, réessaie dans quelques minutes.","auth/missing-password":"Entre ton mot de passe."};
 const saveLive=()=>LS.set("fonte-live",S.live);
 
 /* ---------- Outils ---------- */
@@ -510,9 +510,10 @@ document.addEventListener("click",e=>{
   const tb=e.target.closest("[data-tab]");if(tb){S.tab=tb.dataset.tab;S.open=null;render();scrollTo(0,0);return}
   const b=e.target.closest("[data-act]");if(!b||b.closest("#restbox"))return;const a=b.dataset.act,k=+b.dataset.k,j=+b.dataset.j,L=S.live;
   if(a==="start"){if(S.live&&!b.dataset.ok){S.tab="live";render();return}start(b.dataset.p,b.dataset.m);return}
-  if(a==="login"||a==="signup"||a==="reset"){const em=document.getElementById("le").value.trim(),pw=document.getElementById("lp").value,er=document.getElementById("lerr");er.textContent="";
+  if(a==="login"||a==="signup"||a==="reset"){const em=document.getElementById("le").value.trim().toLowerCase(),pw=document.getElementById("lp").value,er=document.getElementById("lerr");er.textContent="";
     if(a==="reset"){if(!em){er.textContent="Entre ton e-mail d'abord.";return}sendPasswordResetEmail(FA,em).then(()=>er.textContent="E-mail de réinitialisation envoyé.").catch(x=>er.textContent=AUTHERR[x.code]||"Erreur : "+x.code);return}
-    b.disabled=true;(a==="login"?signInWithEmailAndPassword:createUserWithEmailAndPassword)(FA,em,pw).catch(x=>{er.textContent=AUTHERR[x.code]||"Erreur : "+x.code;b.disabled=false});return}
+    if(!em){er.textContent="Entre ton e-mail.";return}if(a==="signup"&&pw.length<6){er.textContent="Mot de passe trop court : 6 caractères minimum.";return}
+    b.disabled=true;(a==="login"?signInWithEmailAndPassword:createUserWithEmailAndPassword)(FA,em,pw).catch(x=>{er.textContent=(AUTHERR[x.code]||"Erreur")+" ("+x.code.replace("auth/","")+")";b.disabled=false});return}
   if(a==="logout"){signOut(FA);return}
   if(a==="resume"){S.tab="live";render();return}
   if(a==="leave"){S.tab="home";render();scrollTo(0,0);return}
@@ -550,7 +551,7 @@ document.addEventListener("click",e=>{
   if(a==="import"){const m=document.getElementById("copymsg");try{const d=JSON.parse(document.getElementById("imp").value);const have=new Set(S.mine.map(w=>w.id));let n=0;for(const w of d.workouts||[])if(w&&w.id&&Array.isArray(w.ex)&&!have.has(w.id)){S.mine.push(w);n++;if(USER)setDoc(doc(FD,"users",USER.uid,"workouts",w.id),clean(w)).catch(()=>{})}if(d.settings){S.settings={...DEF,...d.settings};saveSettings()}LS.set("fonte-workouts",S.mine);m.textContent=`${n} séance(s) restaurée(s).`}catch(err){m.textContent="Ce texte n'est pas une sauvegarde valide."}}
 });
 document.addEventListener("change",e=>{if(e.target.id==="exsel"){S.ex=e.target.value;drawChart()}if(e.target.id==="nm"){S.settings.name=e.target.value.trim().slice(0,30);saveSettings()}});
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="lp"||e.target.id==="le")){const b=document.querySelector("[data-act=login]");if(b)b.click()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="lp"||e.target.id==="le"))e.target.blur()});
 if(S.live)S.tab="home";
 render();initFB();render();
 }
