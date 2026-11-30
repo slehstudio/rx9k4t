@@ -102,6 +102,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible
 .demo summary::-webkit-details-marker{display:none}
 .demo[open] summary{color:var(--ink)}
 .vid{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;border-radius:10px;background:var(--card2);color:var(--ink);text-decoration:none;font-weight:500;font-size:14px;margin-bottom:6px}
+.demofig{background:var(--card2);border-radius:12px;margin:10px 0 4px;display:flex;justify-content:center}.demofig svg{width:100%;max-width:260px;height:auto;display:block}
 .tempo{font-size:13px;padding:8px 12px;border-radius:10px;background:var(--soft);color:var(--red);margin:8px 0 0}
 .alt{display:block;width:100%;text-align:left;background:var(--card2);border:0;border-radius:10px;padding:11px 12px;margin-top:6px;cursor:pointer;font-weight:500}
 .eff{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
@@ -340,6 +341,66 @@ function countUp(){document.querySelectorAll("[data-count]").forEach(el=>{const 
 function streak(){const g=S.settings.goal;let n=weekCount(0)>=g?1:0;for(let i=1;i<60;i++){if(weekCount(i)>=g)n++;else break}return n}
 const MUS=["Dos","Pectoraux","Épaules","Biceps","Triceps","Trapèzes","Abdos"];
 function recovery(){return MUS.map(m=>{for(const w of all().slice().reverse()){const n=w.ex.filter(e=>e.id&&LIB[e.id].m===m).reduce((t,e)=>t+e.sets.length,0);if(n){const need=n>=8?60:n>=4?48:30;const hrs=(Date.now()-new Date(w.date))/36e5;return [m,Math.min(100,Math.round(hrs/need*100))]}}return [m,100]})}
+/* ---------- Animations des exercices (dessins originaux) ---------- */
+const STAND={hip:[60,52],t:-90,a:[90,90],l:[90,90]};
+const LIE={hip:[74,86],t:180,l:[-60,60]};
+const BENT={hip:[48,54],t:-35,l:[75,105]};
+const PL=(o,x)=>({...o,...x});
+const POSES={
+curl:{eq:"db",A:PL(STAND,{a:[72,95]}),B:PL(STAND,{a:[85,-75]})},
+marteau:{eq:"db",A:PL(STAND,{a:[72,95]}),B:PL(STAND,{a:[85,-75]})},
+waiter:{eq:"one",A:PL(STAND,{a:[72,92]}),B:PL(STAND,{a:[85,-75]})},
+concentration:{eq:"db",A:{hip:[52,64],t:-65,l:[0,90],a:[65,80]},B:{hip:[52,64],t:-65,l:[0,90],a:[65,-75]}},
+row_pench:{eq:"db",A:PL(BENT,{a:[90,90]}),B:PL(BENT,{a:[200,95]})},
+row_uni:{eq:"db",A:PL(BENT,{a:[90,90],l:[65,95],m:[120,95]}),B:PL(BENT,{a:[200,95],l:[65,95],m:[120,95],b:[90,90]})},
+row_kb:{eq:"kb",A:PL(BENT,{a:[90,90],l:[65,95],m:[120,95]}),B:PL(BENT,{a:[200,95],l:[65,95],m:[120,95],b:[90,90]})},
+pullover:{eq:"one",A:PL(LIE,{a:[-90,-90]}),B:PL(LIE,{a:[-165,-170]})},
+floor_press:{eq:"db",A:PL(LIE,{a:[20,-90]}),B:PL(LIE,{a:[-90,-90]})},
+squeeze:{eq:"db",A:PL(LIE,{a:[25,-95]}),B:PL(LIE,{a:[-85,-90]})},
+ecarte:{eq:"db",A:PL(LIE,{a:[-90,-90]}),B:PL(LIE,{a:[-150,-160]})},
+pompes:{eq:"",A:{hip:[54,68],t:-10,a:[90,90],l:[172,172]},B:{hip:[54,77],t:-3,a:[140,50],l:[176,176]}},
+barre_front:{eq:"db",A:PL(LIE,{a:[-100,-95]}),B:PL(LIE,{a:[-100,-190]})},
+tate:{eq:"db",A:PL(LIE,{a:[-90,-90]}),B:PL(LIE,{a:[-90,60]})},
+kickback:{eq:"db",A:PL(BENT,{a:[180,90]}),B:PL(BENT,{a:[180,178]})},
+ext_nuque:{eq:"one",A:PL(STAND,{a:[-72,125]}),B:PL(STAND,{a:[-72,270]})},
+ext_un_bras:{eq:"db",A:PL(STAND,{a:[-72,125],b:[95,90]}),B:PL(STAND,{a:[-72,270],b:[95,90]})},
+dev_mili:{eq:"db",v:"f",A:{a:[180,-90]},B:{a:[-100,-95]}},
+arnold:{eq:"db",v:"f",A:{a:[110,-80]},B:{a:[-100,-95]}},
+dev_kb:{eq:"kb",v:"f",A:{a:[180,-90],b:[95,90]},B:{a:[-100,-95],b:[95,90]}},
+lat:{eq:"db",v:"f",A:{a:[100,95]},B:{a:[180,180]}},
+oiseau:{eq:"db",v:"f",A:{a:[95,95],lean:1},B:{a:[175,175],lean:1}},
+shrug:{eq:"db",v:"f",A:{a:[95,92]},B:{a:[95,92],sy:-5}},
+halo:{eq:"kb",v:"f",A:{a:[-15,-45],b:[-55,-5]},B:{a:[-125,-175],b:[-165,-135]}},
+releve_bassin:{eq:"",A:PL(LIE,{a:[0,0],l:[-60,30]}),B:PL(LIE,{hip:[70,82],a:[0,0],l:[-125,-30]})},
+gainage:{eq:"",A:{hip:[54,74],t:-8,a:[90,0],l:[172,172]},B:{hip:[54,73],t:-8,a:[90,0],l:[172,172]}},
+gainage_lat:{eq:"",A:{hip:[56,72],t:-28,a:[95,0],l:[155,155],b:[-60,-80]},B:{hip:[56,69],t:-30,a:[95,0],l:[153,153],b:[-60,-80]}},
+cocoon:{eq:"",A:PL(LIE,{a:[180,180],l:[0,0]}),B:{hip:[74,86],t:-145,a:[-30,-30],l:[-115,45]}},
+russian:{eq:"",A:{hip:[60,84],t:-125,l:[-35,55],a:[20,0]},B:{hip:[60,84],t:-125,l:[-35,55],a:[45,70]}},
+crunch:{eq:"",A:PL(LIE,{a:[-60,180]}),B:PL(LIE,{t:-155,a:[-40,200]})},
+situp:{eq:"",A:PL(LIE,{a:[30,180]}),B:PL(LIE,{t:-105,a:[60,200]})},
+heel:{eq:"",A:PL(LIE,{t:-165,a:[5,5]}),B:PL(LIE,{t:-165,a:[25,25]})},
+mountain:{eq:"",A:{hip:[54,66],t:-10,a:[90,90],l:[172,172]},B:{hip:[54,64],t:-10,a:[90,90],l:[40,120],m:[172,172]}}};
+const lerp=(a,b,k)=>a+(b-a)*k;
+function mix(A,B,k){const o={};for(const key of new Set([...Object.keys(A),...Object.keys(B)])){const x=A[key]??B[key],y=B[key]??A[key];o[key]=Array.isArray(x)?x.map((v,i)=>lerp(v,y[i],k)):typeof x==="number"?lerp(x,y,k):x}return o}
+const P=(p,ang,len)=>[p[0]+len*Math.cos(ang*Math.PI/180),p[1]+len*Math.sin(ang*Math.PI/180)];
+function figure(id,k){const D=POSES[id];if(!D)return "";const p=mix(D.A,D.B,k);const L=(a,b,w=4,o=1,ol=0)=>{const c=`x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"`;return (ol?`<line ${c} stroke="#262626" stroke-width="${w+3}"/>`:"")+`<line ${c} stroke-width="${w}" opacity="${o}"/>`};
+  let s="",hands=[];
+  if(D.v==="f"){const lean=p.lean?1:0,hx=60,hy=56,sy=p.sy||0,sl=[hx-9,hy-26+sy+lean*6],sr=[hx+9,hy-26+sy+lean*6],nk=[hx,hy-27+lean*6],hd=[hx,hy-36+sy*.4+lean*8];
+    const a=p.a,b=p.b||[180-a[0],180-a[1]];const el=P(sl,a[0],14),wl=P(el,a[1],13),er=P(sr,b[0],14),wr=P(er,b[1],13);
+    s+=L([hx-5,hy],[hx-7,hy+17])+L([hx-7,hy+17],[hx-8,hy+34])+L([hx+5,hy],[hx+7,hy+17])+L([hx+7,hy+17],[hx+8,hy+34]);
+    s+=L(nk,[hx,hy],5)+L(sl,sr,5)+L([hx-5,hy],[hx+5,hy],5)+L(sl,el,4,1,1)+L(el,wl,4,1,1)+L(sr,er,4,1,1)+L(er,wr,4,1,1)+`<circle cx="${hd[0]}" cy="${hd[1].toFixed(1)}" r="6.5" stroke-width="3.5"/>`;
+    hands=D.eq==="kb"?[[wl,el]]:[[wl,el],[wr,er]];}
+  else{const hip=p.hip,sh=P(hip,p.t,28),hd=P(hip,p.t,38),a=p.a||[90,90],b=p.b||a,l=p.l,m=p.m||l;
+    const so=P(sh,p.t+90,4),e1=P(so,a[0],15),w1=P(e1,a[1],14),e2=P(so,b[0],15),w2=P(e2,b[1],14),k1=P(hip,l[0],19),f1=P(k1,l[1],19),k2=P(hip,m[0],19),f2=P(k2,m[1],19);
+    s+=L(hip,k2,4,.45)+L(k2,f2,4,.45)+(p.b?L(so,e2,4,.45)+L(e2,w2,4,.45):"")+L(hip,sh,5)+L(hip,k1)+L(k1,f1)+L(so,e1,4,1,1)+L(e1,w1,4,1,1)+`<circle cx="${hd[0].toFixed(1)}" cy="${hd[1].toFixed(1)}" r="6.5" stroke-width="3.5"/>`;
+    hands=[[w1,e1]];}
+  for(const [w,e] of hands){if(D.eq==="kb")s+=`<circle cx="${w[0].toFixed(1)}" cy="${(w[1]+5).toFixed(1)}" r="4.5" fill="var(--bg)" stroke="#f5f5f5" stroke-width="2.5"/>`;
+    else if(D.eq==="db"||D.eq==="one"){const ang=Math.atan2(w[1]-e[1],w[0]-e[0])+Math.PI/2,dx=Math.cos(ang)*6,dy=Math.sin(ang)*6;s+=`<line x1="${(w[0]-dx).toFixed(1)}" y1="${(w[1]-dy).toFixed(1)}" x2="${(w[0]+dx).toFixed(1)}" y2="${(w[1]+dy).toFixed(1)}" stroke="#f5f5f5" stroke-width="5"/>`}}
+  return `<line x1="8" y1="91" x2="112" y2="91" stroke="#2e2e2e" stroke-width="2"/><g stroke="#d2fe08" fill="none" stroke-linecap="round" stroke-linejoin="round">${s}</g>`}
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const phase=t=>{const u=(t%2800)/2800;return u<.12?0:u<.48?ease((u-.12)/.36):u<.62?1:u<.98?1-ease((u-.62)/.36):0};
+let animR=null;function animLoop(t){const els=document.querySelectorAll("svg.anim");if(!els.length){animR=null;return}const k=RM?(Math.floor(t/1400)%2):phase(t);els.forEach(el=>{el.innerHTML=figure(el.dataset.id,k)});animR=requestAnimationFrame(animLoop)}
+function startAnim(){if(!animR&&document.querySelector("svg.anim"))animR=requestAnimationFrame(animLoop)}
 /* ---------- Vues ---------- */
 const I={
 cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
@@ -404,7 +465,7 @@ function vLive(){
     return `<section class="card ex open ${done?"done":""}" id="ex${k}">${head}<div class="ex-b ${S.fx&&S.fx.open===k?"slide":""}">
     <div class="meta"><span class="tag">${esc(X.m)}</span><span class="tag">${X.r[0]}–${X.r[1]}${X.time?" s":" reps"}${X.uni?" / côté":""}</span><span class="tag">${I.clock.replace("<svg",'<svg width="13" height="13"')} ${X.rest+(L.mode==="heat"?15:0)} s</span></div>
     ${it.tech?`<div class="tempo">Tempo lent · descente 3 s, pause 1 s</div>`:""}
-    <p class="small mute" style="margin:8px 0 2px">${esc(X.cue)}</p><details class="demo"><summary>${I.play} Voir la vidéo</summary><a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent((X.en||X.n)+" form")}" target="_blank" rel="noopener">${I.play} Vidéo de démonstration</a></details>
+    ${POSES[it.id]?`<div class="demofig"><svg class="anim" data-id="${it.id}" viewBox="0 0 120 96" role="img" aria-label="Animation du mouvement">${figure(it.id,0)}</svg></div>`:""}<p class="small mute" style="margin:8px 0 2px">${esc(X.cue)}</p><details class="demo"><summary>${I.play} Voir la vidéo</summary><a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent((X.en||X.n)+" form")}" target="_blank" rel="noopener">${I.play} Vidéo de démonstration</a></details>
     <div class="th ${nw?"nw":""}"><span style="text-align:center">Série</span>${!nw?"<span>Poids</span>":""}<span>${X.time?"Durée":"Reps"}</span><span></span></div>
     ${rows}
     <div class="acts"><button class="chip" data-act="addset" data-k="${k}">+ Série</button><button class="chip" data-act="swap" data-k="${k}">Remplacer</button></div>
@@ -493,6 +554,7 @@ function render(){clearInterval(clockI);const t=S.tab;
   view.className="wrap"+(t!==lastTab||t==="hist"?" page":"");lastTab=t;
   if(t==="live"&&S.live){const c=document.getElementById("clock");const tick=()=>{const s=Math.floor((Date.now()-S.live.start)/1000);c.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};tick();clockI=setInterval(tick,1000)}
   if(t==="prog"){drawChart();countUp()}
+  startAnim();
   if(t==="summary"){countUp();if(!S.summary.shown){S.summary.shown=1;setTimeout(confetti,250)}}
 }
 new ResizeObserver(()=>{if(S.tab==="prog")drawChart()}).observe(view);
