@@ -168,39 +168,39 @@ import {firebaseConfig} from "./config.js";
 {
 /* ---------- Bibliothèque d'exercices (sans banc : sol, debout, chaise) ---------- */
 const LIB={
-row_pench:{n:"Rowing buste penché",m:"Dos",eq:"db",r:[8,12],rest:90,cue:"Buste à 45°, dos plat, tire les coudes vers les hanches."},
-row_uni:{n:"Rowing un bras, main sur la cuisse",m:"Dos",eq:"db",r:[8,12],rest:75,uni:1,cue:"Grande fente avant, main libre posée sur la cuisse : pas besoin de banc."},
-row_kb:{n:"Rowing kettlebell",m:"Dos",eq:"kb",r:[10,15],rest:60,uni:1,cue:"Pause 1 s en haut, descente lente en 3 s."},
-pullover:{n:"Pull-over au sol",m:"Dos",eq:"db",r:[10,15],rest:60,cue:"Allongé sur le tapis, bras presque tendus, l'haltère passe derrière la tête jusqu'au sol."},
-curl:{n:"Curl haltères",m:"Biceps",eq:"db",r:[8,12],rest:60,cue:"Coudes collés au corps, aucun élan, descente en 2 s."},
-marteau:{n:"Curl marteau",m:"Biceps",eq:"db",r:[8,12],rest:60,cue:"Prise neutre, pouces vers le haut."},
-concentration:{n:"Curl concentration",m:"Biceps",eq:"db",r:[10,12],rest:45,uni:1,cue:"Assis sur une chaise, coude calé contre l'intérieur de la cuisse."},
-waiter:{n:"Waiter curl",m:"Biceps",eq:"db",r:[10,15],rest:45,cue:"Un seul haltère tenu à plat dans les deux mains, comme un plateau."},
-floor_press:{n:"Floor press",m:"Pectoraux",eq:"db",r:[8,12],rest:90,cue:"Allongé au sol, genoux pliés : les coudes touchent le tapis à chaque rep."},
+row_pench:{n:"Tirage buste penché (2 haltères)",m:"Dos",eq:"db",r:[8,12],rest:90,cue:"Buste à 45°, dos plat, tire les coudes vers les hanches."},
+row_uni:{n:"Tirage un bras, main sur la cuisse",m:"Dos",eq:"db",r:[8,12],rest:75,uni:1,cue:"Grande fente avant, main libre posée sur la cuisse : pas besoin de banc."},
+row_kb:{n:"Tirage un bras au kettlebell",m:"Dos",eq:"kb",r:[10,15],rest:60,uni:1,cue:"Pause 1 s en haut, descente lente en 3 s."},
+pullover:{n:"Pull-over allongé au sol",m:"Dos",eq:"db",r:[10,15],rest:60,cue:"Allongé sur le tapis, bras presque tendus, l'haltère passe derrière la tête jusqu'au sol."},
+curl:{n:"Curl biceps",m:"Biceps",eq:"db",r:[8,12],rest:60,cue:"Coudes collés au corps, aucun élan, descente en 2 s."},
+marteau:{n:"Curl marteau (pouces en haut)",m:"Biceps",eq:"db",r:[8,12],rest:60,cue:"Prise neutre, pouces vers le haut."},
+concentration:{n:"Curl assis, coude sur la cuisse",m:"Biceps",eq:"db",r:[10,12],rest:45,uni:1,cue:"Assis sur une chaise, coude calé contre l'intérieur de la cuisse."},
+waiter:{n:"Curl un haltère à deux mains",m:"Biceps",eq:"db",r:[10,15],rest:45,cue:"Un seul haltère tenu à plat dans les deux mains, comme un plateau."},
+floor_press:{n:"Développé couché au sol",m:"Pectoraux",eq:"db",r:[8,12],rest:90,cue:"Allongé au sol, genoux pliés : les coudes touchent le tapis à chaque rep."},
 pompes:{n:"Pompes",m:"Pectoraux",eq:"pdc",r:[8,20],rest:75,cue:"Sur les genoux si besoin ; passe sur les pieds dès que tu fais 20 reps propres."},
-ecarte:{n:"Écarté au sol",m:"Pectoraux",eq:"db",r:[10,15],rest:60,cue:"Bras légèrement fléchis, les coudes s'arrêtent au tapis."},
-squeeze:{n:"Squeeze press au sol",m:"Pectoraux",eq:"db",r:[10,15],rest:60,cue:"Presse les deux haltères l'un contre l'autre pendant tout le mouvement."},
-barre_front:{n:"Barre au front au sol",m:"Triceps",eq:"db",r:[10,12],rest:60,cue:"Seuls les avant-bras bougent, coudes pointés vers le plafond."},
-kickback:{n:"Kickback",m:"Triceps",eq:"db",r:[12,15],rest:45,cue:"Buste penché, bras collé au corps, tends le coude jusqu'au bout."},
-ext_nuque:{n:"Extension nuque à deux mains",m:"Triceps",eq:"db",r:[10,12],rest:60,cue:"Un haltère à deux mains derrière la tête, coudes serrés."},
-tate:{n:"Tate press au sol",m:"Triceps",eq:"db",r:[10,12],rest:60,cue:"Les haltères descendent vers la poitrine, coudes qui s'ouvrent vers l'extérieur."},
-ext_un_bras:{n:"Extension un bras",m:"Triceps",eq:"db",r:[10,12],rest:45,uni:1,cue:"Plus léger que d'habitude : 10 reps propres valent mieux que 4 en forçant."},
-dev_mili:{n:"Développé militaire debout",m:"Épaules",eq:"db",r:[8,12],rest:90,cue:"Abdos et fessiers serrés, ne cambre pas."},
-arnold:{n:"Arnold press",m:"Épaules",eq:"db",r:[8,12],rest:75,cue:"Tourne les paumes pendant la montée."},
-dev_kb:{n:"Développé kettlebell",m:"Épaules",eq:"kb",r:[8,12],rest:60,uni:1,cue:"Poignet droit, coude sous la charge."},
+ecarte:{n:"Écarté couché au sol",m:"Pectoraux",eq:"db",r:[10,15],rest:60,cue:"Bras légèrement fléchis, les coudes s'arrêtent au tapis."},
+squeeze:{n:"Développé au sol, haltères collés",m:"Pectoraux",eq:"db",r:[10,15],rest:60,cue:"Presse les deux haltères l'un contre l'autre pendant tout le mouvement."},
+barre_front:{n:"Extension triceps allongé (vers le front)",m:"Triceps",eq:"db",r:[10,12],rest:60,cue:"Seuls les avant-bras bougent, coudes pointés vers le plafond."},
+kickback:{n:"Extension triceps penché vers l'arrière",m:"Triceps",eq:"db",r:[12,15],rest:45,cue:"Buste penché, bras collé au corps, tends le coude jusqu'au bout."},
+ext_nuque:{n:"Extension triceps derrière la tête",m:"Triceps",eq:"db",r:[10,12],rest:60,cue:"Un haltère à deux mains derrière la tête, coudes serrés."},
+tate:{n:"Extension triceps allongé, coudes ouverts",m:"Triceps",eq:"db",r:[10,12],rest:60,cue:"Les haltères descendent vers la poitrine, coudes qui s'ouvrent vers l'extérieur."},
+ext_un_bras:{n:"Extension triceps un bras derrière la tête",m:"Triceps",eq:"db",r:[10,12],rest:45,uni:1,cue:"Plus léger que d'habitude : 10 reps propres valent mieux que 4 en forçant."},
+dev_mili:{n:"Développé épaules debout",m:"Épaules",eq:"db",r:[8,12],rest:90,cue:"Abdos et fessiers serrés, ne cambre pas."},
+arnold:{n:"Développé épaules avec rotation",m:"Épaules",eq:"db",r:[8,12],rest:75,cue:"Tourne les paumes pendant la montée."},
+dev_kb:{n:"Développé épaules au kettlebell",m:"Épaules",eq:"kb",r:[8,12],rest:60,uni:1,cue:"Poignet droit, coude sous la charge."},
 lat:{n:"Élévations latérales",m:"Épaules",eq:"db",r:[12,20],rest:45,cue:"Léger et contrôlé : monte jusqu'à hauteur d'épaules, pas plus."},
-oiseau:{n:"Oiseau (arrière d'épaule)",m:"Épaules",eq:"db",r:[12,15],rest:45,cue:"Buste penché, ouvre les bras comme des ailes, pause en haut."},
-shrug:{n:"Shrugs",m:"Trapèzes",eq:"db",r:[10,15],rest:45,cue:"Monte les épaules vers les oreilles, pause 1 s."},
-halo:{n:"Halo kettlebell",m:"Épaules",eq:"kb",r:[8,12],rest:45,cue:"Tour de tête lent, alterne les sens."},
-releve_bassin:{n:"Relevé de bassin",m:"Abdos",eq:"pdc",r:[12,20],rest:40,cue:"Décolle les fesses du tapis, sans élan."},
-gainage:{n:"Gainage",m:"Abdos",eq:"pdc",time:1,r:[30,60],rest:40,cue:"Corps aligné, fessiers serrés."},
-gainage_lat:{n:"Gainage latéral",m:"Abdos",eq:"pdc",time:1,r:[30,60],rest:30,uni:1,cue:"Hanches hautes, chaque côté."},
-cocoon:{n:"Cocoon crunch",m:"Abdos",eq:"pdc",r:[8,15],rest:40,cue:"Bras et genoux se rejoignent au centre."},
-russian:{n:"Russian twist",m:"Abdos",eq:"pdc",r:[10,20],rest:40,cue:"Pieds décollés si possible ; compte chaque côté."},
+oiseau:{n:"Écarté penché (arrière d'épaule)",m:"Épaules",eq:"db",r:[12,15],rest:45,cue:"Buste penché, ouvre les bras comme des ailes, pause en haut."},
+shrug:{n:"Haussements d'épaules",m:"Trapèzes",eq:"db",r:[10,15],rest:45,cue:"Monte les épaules vers les oreilles, pause 1 s."},
+halo:{n:"Tour de tête au kettlebell",m:"Épaules",eq:"kb",r:[8,12],rest:45,cue:"Tour de tête lent, alterne les sens."},
+releve_bassin:{n:"Relevé de bassin allongé",m:"Abdos",eq:"pdc",r:[12,20],rest:40,cue:"Décolle les fesses du tapis, sans élan."},
+gainage:{n:"Planche",m:"Abdos",eq:"pdc",time:1,r:[30,60],rest:40,cue:"Corps aligné, fessiers serrés."},
+gainage_lat:{n:"Planche sur le côté",m:"Abdos",eq:"pdc",time:1,r:[30,60],rest:30,uni:1,cue:"Hanches hautes, chaque côté."},
+cocoon:{n:"Crunch en boule",m:"Abdos",eq:"pdc",r:[8,15],rest:40,cue:"Bras et genoux se rejoignent au centre."},
+russian:{n:"Rotations du buste assis",m:"Abdos",eq:"pdc",r:[10,20],rest:40,cue:"Pieds décollés si possible ; compte chaque côté."},
 crunch:{n:"Crunch",m:"Abdos",eq:"pdc",r:[12,20],rest:40,cue:"Enroule le haut du dos, regard au plafond."},
-situp:{n:"Sit-up",m:"Abdos",eq:"pdc",r:[10,15],rest:40,cue:"Montée contrôlée, pieds au sol."},
+situp:{n:"Redressement assis",m:"Abdos",eq:"pdc",r:[10,15],rest:40,cue:"Montée contrôlée, pieds au sol."},
 heel:{n:"Touchers de talons",m:"Abdos",eq:"pdc",r:[15,25],rest:30,cue:"Épaules décollées, va chercher chaque talon."},
-mountain:{n:"Mountain climbers",m:"Abdos",eq:"pdc",r:[20,30],rest:40,cue:"Hanches basses, genoux vers la poitrine."}
+mountain:{n:"Grimpeur",m:"Abdos",eq:"pdc",r:[20,30],rest:40,cue:"Hanches basses, genoux vers la poitrine."}
 };
 const EN={"Dumbbell Bent Over Row":"row_pench","Dumbbell Row":"row_uni","Kettlebell Row":"row_kb","Kettlebell Alternating Row":"row_kb","Dumbbell Pullover":"pullover","Dumbbell Bicep Curl":"curl","Seated Dumbbell Curl":"curl","Hammer Curls":"marteau","Cross Body Hammer Curls":"marteau","Dumbbell Concentration Curl":"concentration","Waiter Curls":"waiter","Floor Press":"floor_press","Dumbbell Bench Press":"floor_press","Push Up on Knees":"pompes","Dumbbell Fly":"ecarte","Dumbbell Squeeze Press":"squeeze","Dumbbell Skullcrusher":"barre_front","Dumbbell Kickbacks":"kickback","Dumbbell Tricep Extension":"ext_nuque","Tate Press":"tate","Single Arm Dumbbell Tricep Extension":"ext_un_bras","Standing Dumbbell Shoulder Press":"dev_mili","Dumbbell Shoulder Press":"dev_mili","Arnold Press":"arnold","Kettlebell Overhead Press":"dev_kb","Dumbbell Lateral Raise":"lat","Dumbbell Lateral Raise Seated":"lat","Dumbbell Reverse Fly (Standing)":"oiseau","Dumbbell Reverse Fly (Seated)":"oiseau","Dumbbell Shrug":"shrug","Kettlebell Halo":"halo","Reverse Crunch":"releve_bassin","Plank":"gainage","Side Plank":"gainage_lat","Cocoon Crunch":"cocoon","Russian Twist":"russian","Crunches":"crunch","Sit Up":"situp","Alternating Heel Touch":"heel","Mountain Climber":"mountain","Cross Body Mountain Climber":"mountain"};
 for(const [en,id] of Object.entries(EN))if(!LIB[id].en)LIB[id].en=en;
@@ -404,7 +404,7 @@ function vLive(){
     return `<section class="card ex open ${done?"done":""}" id="ex${k}">${head}<div class="ex-b ${S.fx&&S.fx.open===k?"slide":""}">
     <div class="meta"><span class="tag">${esc(X.m)}</span><span class="tag">${X.r[0]}–${X.r[1]}${X.time?" s":" reps"}${X.uni?" / côté":""}</span><span class="tag">${I.clock.replace("<svg",'<svg width="13" height="13"')} ${X.rest+(L.mode==="heat"?15:0)} s</span></div>
     ${it.tech?`<div class="tempo">Tempo lent · descente 3 s, pause 1 s</div>`:""}
-    <details class="demo"><summary>${I.play} Voir l'exemple</summary><p class="small mute" style="margin:8px 0">${esc(X.cue)}</p><a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent((X.en||X.n)+" form")}" target="_blank" rel="noopener">${I.play} Vidéo de démonstration</a></details>
+    <p class="small mute" style="margin:8px 0 2px">${esc(X.cue)}</p><details class="demo"><summary>${I.play} Voir la vidéo</summary><a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent((X.en||X.n)+" form")}" target="_blank" rel="noopener">${I.play} Vidéo de démonstration</a></details>
     <div class="th ${nw?"nw":""}"><span style="text-align:center">Série</span>${!nw?"<span>Poids</span>":""}<span>${X.time?"Durée":"Reps"}</span><span></span></div>
     ${rows}
     <div class="acts"><button class="chip" data-act="addset" data-k="${k}">+ Série</button><button class="chip" data-act="swap" data-k="${k}">Remplacer</button></div>
@@ -418,7 +418,7 @@ function vSummary(){const w=S.summary;const sets=w.ex.reduce((t,e)=>t+e.sets.len
   return `<h1>Bien joué</h1><p class="mute" style="margin:4px 0 0">${esc(w.name)} · ${fdate(w.date,{weekday:"long",day:"numeric",month:"long"})}</p>
   <div class="grid2">${[["clock","Durée",w.dur," min"],["trend","Volume",Math.round(volOf(w))," kg"],["layers","Séries",sets,""],["trophy","Records",w.prs,""]].map(([ic,l,v,s])=>`<div class="card"><div class="lbl">${I[ic]}${l}</div><div class="val" data-count="${v}" data-suf="${s}">0${s}</div></div>`).join("")}</div>
   ${detail(w)}<button class="btn" data-tab="home" style="margin-top:8px">Terminer</button>`}
-function detail(w){return w.ex.map((e,i)=>{const L=e.id?LIB[e.id]:null,nw=!L||L.eq==="pdc";return `<div class="card"><div class="exname">${i+1}. ${esc(e.name)} ${L?`<span class="tag">${L.m}</span>`:""}</div>
+function detail(w){return w.ex.map((e,i)=>{const L=e.id?LIB[e.id]:null,nw=!L||L.eq==="pdc";return `<div class="card"><div class="exname">${i+1}. ${esc(e.id&&LIB[e.id]?LIB[e.id].n:e.name)} ${L?`<span class="tag">${L.m}</span>`:""}</div>
   <table><thead><tr><th>Série</th>${nw&&!(L&&L.time)?"":`<th class="n">${L&&L.time?"Durée":"Poids"}</th>`}${L&&L.time?"":`<th class="n">Reps</th>`}</tr></thead><tbody>${e.sets.map((s,j)=>`<tr><td>${j+1}</td>${nw&&!s.t?"":`<td class="n">${setsTxt(s)}</td>`}${s.t?"":`<td class="n">${s.r}</td>`}</tr>`).join("")}</tbody></table></div>`}).join("")}
 function label(w){if(w.name)return w.name;const c={};w.ex.forEach(e=>{const m=e.id?LIB[e.id].m:"Jambes";c[m]=(c[m]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]).join(" + ")}
 function vHist(){
